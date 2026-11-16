@@ -5,7 +5,7 @@ description: AI 像素擂台：让一群大模型拿一字不差的同一份提�
 
 # AI 像素擂台
 
-这个 skill 就是开源仓库 [garycaogan/ai-pixel-arena](https://github.com/garycaogan/ai-pixel-arena)（MIT）本身。第 1 集《贪吃蛇大乱斗》全程用它做完：10 家模型各写一个贪吃蛇程序，正赛 8,470 局，按 Bradley–Terry 排名，再从记录里出片。这一页是给 Agent 的做法；每个脚本的参数和细节在 `README.md`，比赛条件和事故在 `docs/CONDITIONS.md`，花费在 `docs/LEDGER.md`。
+这个 skill 就是开源仓库 [garycaogan/gary-ai-pixel-arena](https://github.com/garycaogan/gary-ai-pixel-arena)（MIT）本身。第 1 集《贪吃蛇大乱斗》全程用它做完：10 家模型各写一个贪吃蛇程序，正赛 8,470 局，按 Bradley–Terry 排名，再从记录里出片。这一页是给 Agent 的做法；每个脚本的参数和细节在 `README.md`，比赛条件和事故在 `docs/CONDITIONS.md`，花费在 `docs/LEDGER.md`。
 
 下面的命令都在这个 skill 文件夹里跑。
 
