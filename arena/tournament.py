@@ -58,6 +58,11 @@ def main():
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--out", default=str(RESULTS / "games.jsonl.gz"))
     a = ap.parse_args()
+    from .referee import sandbox_prefix
+    try:
+        sandbox_prefix()
+    except RuntimeError as e:
+        raise SystemExit(str(e))
     RESULTS.mkdir(exist_ok=True)
     stop = RESULTS / "STOP"
     names = [n for n in ENTRANTS if (BOTS / f"{n}.py").exists()]

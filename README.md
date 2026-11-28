@@ -68,7 +68,7 @@ python -m arena.analyze my-games.jsonl.gz --out my-results
 
 一轮是 121 局（55 对单挑各换一次座位共 110 局，加 11 局轮换座位的大乱斗），8 个进程在一台 Mac 上不到 2 分钟。不写 `--rounds` 默认打 100 轮，要好几个小时。
 
-写一个自己的 `bot.py`（接口见提示词），放进 `bots/`，把名字加进 `arena/tournament.py` 的 `ENTRANTS`，就能和这些 AI 打。沙箱用的是 macOS 的 `sandbox-exec`；在 Linux 上设 `ARENA_NO_SANDBOX=1` 跑（没有沙箱，只跑你信得过的代码）。
+写一个自己的 `bot.py`（接口见提示词），放进 `bots/`，把名字加进 `arena/tournament.py` 的 `ENTRANTS`，就能和这些 AI 打。选手程序只在 macOS 的 `sandbox-exec` 沙箱里跑（断网、不能写文件、不能开子进程），没有关掉沙箱的开关；Linux、Windows 上没法隔离，自检和正赛会直接停下，看回放和出片不受影响。
 
 ## 出片
 

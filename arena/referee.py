@@ -6,8 +6,8 @@
 from __future__ import annotations
 
 import json
-import os
 import selectors
+import shutil
 import subprocess
 import sys
 import time
@@ -32,6 +32,17 @@ WALL_LIMIT = 3.0          # 墙钟兜底：一次回复超过 3 秒就杀进程
 MAX_STRIKES = 3
 
 
+def sandbox_prefix() -> list[str]:
+    """选手程序是模型写的，必须隔离着跑。只认 macOS 的 sandbox-exec；别的系统、找不到 sandbox-exec，都停下不跑。"""
+    if sys.platform != "darwin":
+        raise RuntimeError(f"选手程序只在 macOS 的 sandbox-exec 沙箱里跑（断网、不能写文件、不能开子进程）。"
+                           f"这台机器是 {sys.platform}，没法隔离，停下不跑。看回放和出片不受影响。")
+    exe = shutil.which("sandbox-exec")
+    if not exe:
+        raise RuntimeError("找不到 sandbox-exec，选手程序没法隔离，停下不跑。")
+    return [exe, "-p", SANDBOX]
+
+
 class BotProc:
     """一个选手的常驻进程。每局开始发 load，重新执行选手代码。"""
 
@@ -41,9 +52,7 @@ class BotProc:
         self.p = None
 
     def start(self):
-        cmd = [PY, "-I", "-B", str(RUNNER)]
-        if sys.platform == "darwin" and not os.environ.get("ARENA_NO_SANDBOX"):
-            cmd = ["sandbox-exec", "-p", SANDBOX] + cmd
+        cmd = sandbox_prefix() + [PY, "-I", "-B", str(RUNNER)]
         self.p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=self.stderr,
                                   text=True, bufsize=1)
 

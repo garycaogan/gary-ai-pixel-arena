@@ -87,6 +87,11 @@ def report(result: dict, attempt: int, attempts_total: int = 2) -> str:
 
 
 if __name__ == "__main__":
+    from .referee import sandbox_prefix
+    try:
+        sandbox_prefix()
+    except RuntimeError as e:
+        raise SystemExit(str(e))
     res = run(sys.argv[1])
     print(json.dumps({k: v for k, v in res.items() if k != "games"}, ensure_ascii=False))
     if "--report" in sys.argv and not res["passed"]:
