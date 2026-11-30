@@ -18,17 +18,32 @@ description: AI 像素擂台：让一群大模型拿一字不差的同一份提�
 - 正文字体 Noto Sans SC 按 README「出片」一节的命令下载到 `fonts/`。不下也能出片，正文先用像素字体顶上。
 - 选手程序是模型写的，只在 macOS 的 `sandbox-exec` 沙箱里跑（断网、不能写文件、不能开子进程），没有关掉沙箱的开关。Linux、Windows 上没法隔离，自检和正赛会直接停下；看回放、出片不受影响。
 
-## 花钱之前先问
+## 开跑前报一次总价
 
-比赛、自检、评分、回放和渲染都在本机跑，不花钱。下面三步调外部付费接口，每一步开始前先停下，跟用户说清楚这一步调哪家、调几次、按 `docs/LEDGER.md` 的单价估要花多少，等用户回一句「好」再调：
+比赛、自检、评分、回放和渲染都在本机跑，不花钱。要花钱的只有下面三步。第一次调付费接口之前，把这一期一共要花多少钱一次跟用户说清楚，用户回一句「好」才开始跑：
 
-| 步骤 | 调什么 | 第 1 集实际花费 |
-|---|---|---|
-| 发题、收卷（`tools/contest.py`） | Evolink 上各家模型写程序，每家最多再修 2 次 | 8 家约 24 元 |
-| 旁白配音（`video/build.py` 不带 `--no-tts`） | 通义千问 TTS | 不到 0.2 元 |
-| 角色草稿（`tools/gen_cast.py`） | GPT Image | 约 1.7 元 |
+- **一般多少、最多多少。** 按 `docs/LEDGER.md` 的实测单价，第 1 集 8 家写程序一般约 24 元，加上配音和角色草稿约 26 元；「最多」默认报 50 元，因为第 1 集算上作废重跑和试探请求，账户实际扣了约 47 元。家数、模型不一样，就按 `docs/LEDGER.md` 里每家的单价重新算。用户给了自己的上限，就按他的上限报。
+- **每一步发什么、发给哪家。** 照下表列出来。
 
-这台电脑上有 key、用户让你跑某条命令，都不算同意花钱。只有用户自己说了「一路做完不用问、总共 X 元以内」，才可以不逐步停；估算会超过 X 时照样停下来问。HyperFrames 的 `snapshot` 一律带 `--describe false`，不让它自己去调 Gemini。
+| 步骤 | 发给服务商的东西 | 默认模型和渠道 | 第 1 集实际花费 |
+|---|---|---|---|
+| 发题、收卷（`tools/contest.py`） | 提示词 `prompt/PROMPT.md`、自检报告，每家最多再修 2 次 | `MODELS` 里的各家模型（Evolink） | 8 家约 24 元 |
+| 旁白配音（`video/build.py` 不带 `--no-tts`） | 旁白文字 | 通义千问 TTS（Evolink） | 不到 0.2 元 |
+| 角色草稿（`tools/gen_cast.py`） | 角色描述 | GPT Image 2.5（Evolink） | 约 1.7 元 |
+
+用户点头以后就照报过的一路做完，中间每一步不再单独问；在「最多」以内修程序、重画草稿，也不用再问。超过「最多」时先停下来，说清楚已经花了多少、还要多少、为什么会超，等用户回话。
+
+这台电脑上有 key、用户让你跑某条命令，都不算同意花钱，同意只看用户对这次报价的回话。HyperFrames 的 `snapshot` 一律带 `--describe false`，不让它自己去调 Gemini。
+
+## 换模型、换渠道
+
+用户想省钱，或者想用自己有账号的服务商，可以换；报价时就告诉他能换，他要换就照下面改，改完重新报一次总价。
+
+- 少比几家、换便宜的：`tools/contest.py` 的 `MODELS` 删掉贵的、换成 Evolink 上便宜的型号（先 `GET https://api.evolink.ai/v1/models` 查现在有哪些）。`docs/LEDGER.md` 里第 1 集每家的花费差得很多，从不到 1 毛到 8 块多。
+- GPT、Claude 用订阅参赛：在 Codex、Claude Code 里发题（见下面第 4 步），不走 API、不额外花钱。
+- 不配音：`video/build.py` 带 `--no-tts`，自己录旁白再放进去。
+- 不画草稿：直接用仓库里第 1 集那十家现成的像素形象（`cast/<选手>/`），或者用自己画的单人图走 `tools/sprite.py` 压成像素。
+- 换别家服务商：接口地址写在各脚本开头（`tools/contest.py` 的 `API`，`video/build.py` 和 `tools/gen_cast.py` 里请求的地址和模型名），照新服务商的接口文档改，新 key 用环境变量给，不打印不复制。先用一次最小调用试通，把新单价换进报价，重新报总价，用户点头再跑。
 
 ## 素材和授权
 
@@ -54,18 +69,18 @@ python video/build.py video/ep1.json --out video/work/ep1 --no-tts
 npx --yes hyperframes@0.8.181 snapshot --at 5,30,600 --describe false
 ```
 
-`--describe false` 别省，环境里有 `GEMINI_API_KEY` 时它默认会调 Gemini 给每帧写描述，要花钱。要出整集成片，先问过用户，再去掉 `--no-tts`、加上 `--render out/ep1.mp4`：整集旁白配音不到 0.2 元，配音按句缓存在 `video/cache/`，再跑不重复花钱。
+`--describe false` 别省，环境里有 `GEMINI_API_KEY` 时它默认会调 Gemini 给每帧写描述，要花钱。要出整集成片（配音的钱算在开头的报价里），去掉 `--no-tts`、加上 `--render out/ep1.mp4`：整集旁白配音不到 0.2 元，配音按句缓存在 `video/cache/`，再跑不重复花钱。
 
 ## 二、做新的一期
 
 1. **挑游戏。** 看点在画面、玩法和故事，不在局数。挑规则一句话讲得清、很多个程序同场会乱成一团、画成像素画面好看的游戏（贪吃蛇、炸弹人、坦克、格斗这一类）。先想好片子里要讲的故事：谁会赢、谁会出洋相、哪个设计会把某家坑死。
 2. **写规则引擎和陪练。** 照 `arena/snake.py` 里 `Game` 的接口写新游戏；`arena/referee.py`、`selfcheck.py`、`tournament.py`、`export.py`、`demos.py` 都直接 import 贪吃蛇，把 import 换掉，比赛、自检、评分就能原样用。写一个陪练 `bots/baseline.py`，名字必须叫 `baseline`，评分拿它当 0 分线。选手少于 11 家时调 `arena/tournament.py` 里的大乱斗席位。README「换个游戏」一节列了贪吃蛇写死的每一处，先让 Agent 读那一节。
 3. **写提示词。** 新游戏的 `prompt/PROMPT.md` 写全规则、程序接口、每步限时，所有选手一字不差。每家只有一次写程序的机会，看不到裁判代码，不能试打。
-4. **发题、收卷。** 先查一次 Evolink 现在有哪些模型（`GET https://api.evolink.ai/v1/models`），改 `tools/contest.py` 的 `MODELS`。它写死了第 1 集的路径，直接跑会覆盖第 1 集的程序和记录，先复制一份改成新游戏的路径。开跑前把要比的几家、每家估多少钱报给用户，点头了再一家一家跑：`python tools/contest.py gemini kimi deepseek ...`。它自动收代码、跑 12 局自检，出错发统一的报告，最多给 2 次修复机会，回复被截断的那次作废重跑，每次请求的原文、思考、用量都记进 `contest/<模型>/`。GPT、Claude 走订阅时，在 Codex 和 Claude Code 里发 `prompt/HARNESS_NOTE.md` 加 `PROMPT.md`，把回复里的代码存成 `bots/<名字>.py`，自检和修复照同一套规矩手工做，经过写进 `docs/CONDITIONS.md`。
+4. **发题、收卷。** 先查一次 Evolink 现在有哪些模型（`GET https://api.evolink.ai/v1/models`），改 `tools/contest.py` 的 `MODELS`。它写死了第 1 集的路径，直接跑会覆盖第 1 集的程序和记录，先复制一份改成新游戏的路径。照开头报过价的几家一家一家跑（还没报价就先照「开跑前报一次总价」报一次）：`python tools/contest.py gemini kimi deepseek ...`。它自动收代码、跑 12 局自检，出错发统一的报告，最多给 2 次修复机会，回复被截断的那次作废重跑，每次请求的原文、思考、用量都记进 `contest/<模型>/`。GPT、Claude 走订阅时，在 Codex 和 Claude Code 里发 `prompt/HARNESS_NOTE.md` 加 `PROMPT.md`，把回复里的代码存成 `bots/<名字>.py`，自检和修复照同一套规矩手工做，经过写进 `docs/CONDITIONS.md`。
 5. **正赛和排名。** 新程序名字加进 `arena/tournament.py` 的 `ENTRANTS`，跑 `python -m arena.tournament --rounds <轮数> --workers 8 --out <记录>`，再 `python -m arena.analyze <记录> --out <成绩目录>`。一轮 121 局，8 个进程在一台 Mac 上不到 2 分钟。打到排名的区间分得开、名场面够挑就停；几千局不是卖点。
 6. **挑局和分镜。** 设 `ARENA_RESULTS=<成绩目录>`，用 `video/pick_games.py` 照 `results/picks.json` 的规则挑典型局（不专挑反杀）。`video/make_ep1.py` 是第 1 集专用的，新游戏照 `video/ep1.json` 的格式写自己的分镜，片子里每个数字都从成绩和 `contest/` 里读，不手填。
 7. **出片。** `video/board.js` 画的是蛇和樱桃，`video/template.html` 底栏写着「第 1 集 · 贪吃蛇大乱斗」，生命值条和死因文字也是贪吃蛇的，换游戏一起改。然后 `python video/build.py <分镜> --out video/work/<期> --render out/<期>.mp4`。
-8. **角色和封面。** `tools/gen_cast.py` 用 GPT Image 画角色草稿（每次都不一样，存下来再用；画之前问过用户），`python tools/make_cast.py` 切开、压成像素形象；`brand/make_cover.py` 出封面。封面上的产品标志商标归各公司，先跑 `brand/fetch_logos.py` 下载到 `brand/logos/`，不随包分发。
+8. **角色和封面。** `tools/gen_cast.py` 用 GPT Image 画角色草稿（每次都不一样，存下来再用；草稿的钱算在开头的报价里），`python tools/make_cast.py` 切开、压成像素形象；`brand/make_cover.py` 出封面。封面上的产品标志商标归各公司，先跑 `brand/fetch_logos.py` 下载到 `brand/logos/`，不随包分发。
 9. **审片。** 开头 15 秒有没有钩子、画面有没有空着的地方；模型名字读没读错（念错就在分镜 `voice.say_as` 里加一条改写）；片子里的数字和成绩表对不对得上。
 
 ## 花多少钱
